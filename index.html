@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Timetable</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="header-text">
+                    <h1>My Timetable</h1>
+                    <p>Plan your week efficiently</p>
+                </div>
+                <button class="settings-btn" onclick="showSettingsDialog()">
+                    <span class="material-icons">settings</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab Bar -->
+        <div class="tab-bar">
+            <div class="tab-container">
+                <div class="tab active" data-day="Monday" onclick="switchDay('Monday')">MON</div>
+                <div class="tab" data-day="Tuesday" onclick="switchDay('Tuesday')">TUE</div>
+                <div class="tab" data-day="Wednesday" onclick="switchDay('Wednesday')">WED</div>
+                <div class="tab" data-day="Thursday" onclick="switchDay('Thursday')">THU</div>
+                <div class="tab" data-day="Friday" onclick="switchDay('Friday')">FRI</div>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <div class="day-view" id="day-content">
+                <h2 id="current-day">Monday</h2>
+                <div class="time-slots" id="time-slots">
+                    <!-- Time slots will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Action Button -->
+        <button class="fab" onclick="showAddSubjectDialog()">
+            <span class="material-icons">add</span>
+            <span class="fab-text">Add Subject</span>
+        </button>
+    </div>
+
+    <!-- Edit Dialog -->
+    <div class="dialog-overlay" id="edit-dialog">
+        <div class="dialog">
+            <h3 id="dialog-title">Edit Time Slot</h3>
+            <div class="dialog-content">
+                <div class="input-group">
+                    <span class="material-icons">book</span>
+                    <input type="text" id="subject-input" placeholder="Subject">
+                </div>
+                <div class="input-group">
+                    <span class="material-icons">person</span>
+                    <input type="text" id="teacher-input" placeholder="Teacher (Optional)">
+                </div>
+                <div class="input-group">
+                    <span class="material-icons">room</span>
+                    <input type="text" id="room-input" placeholder="Room (Optional)">
+                </div>
+                <div class="color-section">
+                    <p><strong>Choose Color:</strong></p>
+                    <div class="color-palette" id="color-palette">
+                        <!-- Color options will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            <div class="dialog-actions">
+                <button class="btn-secondary" onclick="clearTimeSlot()">Clear</button>
+                <button class="btn-secondary" onclick="closeDialog()">Cancel</button>
+                <button class="btn-primary" onclick="saveTimeSlot()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Subject Dialog -->
+    <div class="dialog-overlay" id="add-dialog">
+        <div class="dialog">
+            <h3>Quick Add Subject</h3>
+            <div class="dialog-content">
+                <p>Add a subject to all empty slots for current day?</p>
+                <button class="btn-primary" onclick="showBulkAddDialog()">Yes, Bulk Add</button>
+            </div>
+            <div class="dialog-actions">
+                <button class="btn-secondary" onclick="closeAddDialog()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Add Dialog -->
+    <div class="dialog-overlay" id="bulk-dialog">
+        <div class="dialog">
+            <h3>Bulk Add Subject</h3>
+            <div class="dialog-content">
+                <div class="input-group">
+                    <span class="material-icons">book</span>
+                    <input type="text" id="bulk-subject-input" placeholder="Subject Name">
+                </div>
+                <div class="input-group">
+                    <span class="material-icons">person</span>
+                    <input type="text" id="bulk-teacher-input" placeholder="Teacher Name">
+                </div>
+                <div class="color-section">
+                    <p><strong>Color:</strong></p>
+                    <div class="color-palette" id="bulk-color-palette">
+                        <!-- Color options will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            <div class="dialog-actions">
+                <button class="btn-secondary" onclick="closeBulkDialog()">Cancel</button>
+                <button class="btn-primary" onclick="bulkAddSubject()">Add to Empty Slots</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Dialog -->
+    <div class="dialog-overlay" id="settings-dialog">
+        <div class="dialog">
+            <h3>Timetable Settings</h3>
+            <div class="dialog-content">
+                <div class="settings-item" onclick="showResetConfirmation()">
+                    <span class="material-icons">refresh</span>
+                    <div>
+                        <div class="settings-title">Reset All</div>
+                        <div class="settings-subtitle">Clear all subjects</div>
+                    </div>
+                </div>
+                <div class="settings-item" onclick="downloadTimetable()">
+                    <span class="material-icons">file_download</span>
+                    <div>
+                        <div class="settings-title">Download Timetable</div>
+                        <div class="settings-subtitle">Download as file</div>
+                    </div>
+                </div>
+                <div class="settings-item" onclick="showComingSoon('Theme customization')">
+                    <span class="material-icons">color_lens</span>
+                    <div>
+                        <div class="settings-title">Theme Settings</div>
+                        <div class="settings-subtitle">Customize appearance</div>
+                    </div>
+                </div>
+            </div>
+            <div class="dialog-actions">
+                <button class="btn-secondary" onclick="closeSettingsDialog()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Confirmation Dialog -->
+    <div class="dialog-overlay" id="reset-dialog">
+        <div class="dialog">
+            <h3>Reset Confirmation</h3>
+            <div class="dialog-content">
+                <p>Are you sure you want to clear all subjects? This cannot be undone.</p>
+            </div>
+            <div class="dialog-actions">
+                <button class="btn-secondary" onclick="closeResetDialog()">Cancel</button>
+                <button class="btn-danger" onclick="resetTimetable()">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Download Dialog -->
+    <div id="downloadDialog" class="dialog-overlay">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h3>Download Timetable</h3>
+                <button class="close-btn" onclick="closeDownloadDialog()">&times;</button>
+            </div>
+            <div class="dialog-content">
+                <p>Choose your preferred download format:</p>
+                <div class="download-options">
+                    <button class="download-btn" onclick="downloadAsJSON()">
+                        <span class="material-icons">code</span>
+                        <div>
+                            <div class="download-title">JSON Data</div>
+                            <div class="download-subtitle">Raw data for backup</div>
+                        </div>
+                    </button>
+                    <button class="download-btn" onclick="downloadAsImage()">
+                        <span class="material-icons">image</span>
+                        <div>
+                            <div class="download-title">PNG Image</div>
+                            <div class="download-subtitle">Visual timetable</div>
+                        </div>
+                    </button>
+                    <button class="download-btn" onclick="downloadAsPDF()">
+                        <span class="material-icons">picture_as_pdf</span>
+                        <div>
+                            <div class="download-title">PDF Document</div>
+                            <div class="download-subtitle">Printable format</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span id="toast-message"></span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
