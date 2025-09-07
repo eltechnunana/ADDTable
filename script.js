@@ -6,6 +6,24 @@ let currentEditingSlot = null;
 let selectedColor = '#667eea';
 let bulkSelectedColor = '#667eea';
 
+// Time configuration settings
+let timeSettings = {
+    startTime: '06:30',
+    endTime: '15:00',
+    slotDuration: 30 // minutes
+};
+
+// Theme settings
+let themeSettings = {
+    primaryColor: '#667eea',
+    secondaryColor: '#764ba2',
+    themeName: 'default'
+};
+
+let timetableSettings = {
+    title: 'My Timetable'
+};
+
 // Color palette
 const colors = [
     '#667eea', '#764ba2', '#4facfe', '#00f2fe',
@@ -13,35 +31,97 @@ const colors = [
     '#96fbc4', '#f9f871', '#ffecd2', '#fcb69f'
 ];
 
-// Default time slots
-const defaultTimeSlots = [
-    { time: '7:00 - 7:30', subject: 'Assembly', teacher: '', room: '', color: '#667eea' },
-    { time: '7:30 - 8:00', subject: 'P.E', teacher: '', room: '', color: '#764ba2' },
-    { time: '8:00 - 9:00', subject: '', teacher: '', room: '', color: '#dee2e6' },
-    { time: '9:00 - 10:00', subject: '', teacher: '', room: '', color: '#dee2e6' },
-    { time: '10:00 - 10:30', subject: '', teacher: '', room: '', color: '#dee2e6' },
-    { time: '10:30 - 11:30', subject: 'Break', teacher: '', room: '', color: '#a8edea' },
-    { time: '11:30 - 12:30', subject: '', teacher: '', room: '', color: '#dee2e6' },
-    { time: '12:30 - 1:00', subject: '', teacher: '', room: '', color: '#dee2e6' },
-    { time: '1:00 - 2:00', subject: 'Lunch Break', teacher: '', room: '', color: '#fed6e3' },
-    { time: '2:00 - 3:00', subject: '', teacher: '', room: '', color: '#dee2e6' }
-];
+// Generate time slots with custom intervals
+function generateTimeSlots() {
+    // Custom time intervals as specified by user
+    const customTimeSlots = [
+        '7:00 - 8:00',
+        '8:00 - 8:15',
+        '8:15 - 9:15',
+        '9:15 - 10:15',
+        '10:15 - 10:30',
+        '10:30 - 11:30',
+        '11:30 - 12:30',
+        '12:30 - 13:00',
+        '13:00 - 14:00',
+        '14:00 - 15:00'
+    ];
+    
+    const slots = [];
+    
+    customTimeSlots.forEach(timeSlot => {
+        slots.push({
+            time: timeSlot,
+            subject: '',
+            teacher: '',
+            room: '',
+            color: '#dee2e6'
+        });
+    });
+    
+    return slots;
+}
+
+// Get default time slots
+function getDefaultTimeSlots() {
+    return generateTimeSlots();
+}
 
 // Initialize timetable data
-let timetableData = {
-    'Monday': JSON.parse(JSON.stringify(defaultTimeSlots)),
-    'Tuesday': JSON.parse(JSON.stringify(defaultTimeSlots)),
-    'Wednesday': JSON.parse(JSON.stringify(defaultTimeSlots)),
-    'Thursday': JSON.parse(JSON.stringify(defaultTimeSlots)),
-    'Friday': JSON.parse(JSON.stringify(defaultTimeSlots))
-};
+function initializeTimetableData() {
+    const defaultSlots = getDefaultTimeSlots();
+    return {
+        'Monday': JSON.parse(JSON.stringify(defaultSlots)),
+        'Tuesday': JSON.parse(JSON.stringify(defaultSlots)),
+        'Wednesday': JSON.parse(JSON.stringify(defaultSlots)),
+        'Thursday': JSON.parse(JSON.stringify(defaultSlots)),
+        'Friday': JSON.parse(JSON.stringify(defaultSlots))
+    };
+}
+
+let timetableData = initializeTimetableData();
 
 // Initialize app
 document.addEventListener('DOMContentLoaded', function() {
+    loadSettingsFromLocalStorage();
     initializeColorPalettes();
     renderTimeSlots();
     loadFromLocalStorage();
 });
+
+// Update time settings
+function updateTimeSettings(startTime, endTime, slotDuration) {
+    timeSettings.startTime = startTime;
+    timeSettings.endTime = endTime;
+    timeSettings.slotDuration = slotDuration;
+    
+    // Regenerate timetable with new time slots
+    timetableData = initializeTimetableData();
+    renderTimeSlots();
+    saveSettingsToLocalStorage();
+    showToast('Time settings updated successfully!', 'success');
+}
+
+// Update theme settings
+function updateThemeSettings(primaryColor, secondaryColor, themeName) {
+    themeSettings.primaryColor = primaryColor;
+    themeSettings.secondaryColor = secondaryColor;
+    themeSettings.themeName = themeName;
+    
+    applyTheme();
+    saveSettingsToLocalStorage();
+    showToast('Theme updated successfully!', 'success');
+}
+
+// Apply theme to the page
+function applyTheme() {
+    const root = document.documentElement;
+    root.style.setProperty('--primary-color', themeSettings.primaryColor);
+    root.style.setProperty('--secondary-color', themeSettings.secondaryColor);
+    
+    // Update body background gradient
+    document.body.style.background = `linear-gradient(135deg, ${themeSettings.primaryColor} 0%, ${themeSettings.secondaryColor} 100%)`;
+}
 
 // Initialize color palettes
 function initializeColorPalettes() {
@@ -318,6 +398,109 @@ function resetTimetable() {
     showToast('Timetable reset successfully!', 'success');
 }
 
+// Theme definitions
+const themes = {
+    default: { primary: '#667eea', secondary: '#764ba2' },
+    ocean: { primary: '#4facfe', secondary: '#00f2fe' },
+    sunset: { primary: '#f093fb', secondary: '#f5576c' },
+    forest: { primary: '#a8edea', secondary: '#96fbc4' },
+    golden: { primary: '#ffecd2', secondary: '#fcb69f' },
+    dark: { primary: '#2c3e50', secondary: '#34495e' }
+};
+
+let selectedTheme = 'default';
+
+// Show time settings dialog
+function showTimeSettings() {
+    document.getElementById('start-time-input').value = timeSettings.startTime;
+    document.getElementById('end-time-input').value = timeSettings.endTime;
+    document.getElementById('slot-duration-input').value = timeSettings.slotDuration;
+    document.getElementById('time-settings-dialog').style.display = 'flex';
+}
+
+// Close time settings dialog
+function closeTimeSettings() {
+    document.getElementById('time-settings-dialog').style.display = 'none';
+}
+
+// Save time settings
+function saveTimeSettings() {
+    const startTime = document.getElementById('start-time-input').value;
+    const endTime = document.getElementById('end-time-input').value;
+    const slotDuration = parseInt(document.getElementById('slot-duration-input').value);
+    
+    if (!startTime || !endTime) {
+        showToast('Please fill in all time fields', 'error');
+        return;
+    }
+    
+    if (startTime >= endTime) {
+        showToast('End time must be after start time', 'error');
+        return;
+    }
+    
+    updateTimeSettings(startTime, endTime, slotDuration);
+    closeTimeSettings();
+}
+
+// Show theme settings dialog
+function showThemeSettings() {
+    // Update selected theme in UI
+    document.querySelectorAll('.theme-option').forEach(option => {
+        option.classList.remove('selected');
+    });
+    document.querySelector(`[data-theme="${themeSettings.themeName}"]`).classList.add('selected');
+    
+    document.getElementById('theme-settings-dialog').style.display = 'flex';
+}
+
+// Close theme settings dialog
+function closeThemeSettings() {
+    document.getElementById('theme-settings-dialog').style.display = 'none';
+}
+
+// Select theme
+function selectTheme(themeName) {
+    selectedTheme = themeName;
+    
+    // Update UI selection
+    document.querySelectorAll('.theme-option').forEach(option => {
+        option.classList.remove('selected');
+    });
+    document.querySelector(`[data-theme="${themeName}"]`).classList.add('selected');
+}
+
+// Save theme settings
+function saveThemeSettings() {
+    const theme = themes[selectedTheme];
+    updateThemeSettings(theme.primary, theme.secondary, selectedTheme);
+    closeThemeSettings();
+}
+
+function showTitleSettings() {
+    document.getElementById('title-input').value = timetableSettings.title;
+    document.getElementById('title-settings-dialog').style.display = 'flex';
+}
+
+function closeTitleSettings() {
+    document.getElementById('title-settings-dialog').style.display = 'none';
+}
+
+function saveTitleSettings() {
+    const newTitle = document.getElementById('title-input').value.trim();
+    if (newTitle) {
+        timetableSettings.title = newTitle;
+        document.getElementById('main-title').textContent = newTitle;
+        document.title = newTitle;
+        saveSettingsToLocalStorage();
+        showToast('Title updated successfully!', 'success');
+    } else {
+        showToast('Please enter a valid title', 'error');
+        return;
+    }
+    closeTitleSettings();
+}
+
 // Show coming soon message
 function showComingSoon(feature) {
     closeSettingsDialog();
@@ -360,82 +543,101 @@ function downloadAsImage() {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     
-    // Set canvas size
-    canvas.width = 800;
-    canvas.height = 600;
+    // Set high-resolution canvas size (4x larger for better quality)
+    const scale = 4;
+    canvas.width = 1600 * scale;
+    canvas.height = 1200 * scale;
     
-    // Set background
+    // Scale the context to ensure correct drawing operations
+    ctx.scale(scale, scale);
+    
+    // Enable high-quality rendering
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.textRenderingOptimization = 'optimizeQuality';
+    
+    // Set background (use logical dimensions)
+    const logicalWidth = 1600;
+    const logicalHeight = 1200;
     ctx.fillStyle = '#f8f9fa';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, logicalWidth, logicalHeight);
     
-    // Draw title
+    // Draw title with higher quality fonts
     ctx.fillStyle = '#333';
-    ctx.font = 'bold 24px Arial';
+    ctx.font = 'bold 48px "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('My Timetable', canvas.width / 2, 40);
+    ctx.fillText(timetableSettings.title, logicalWidth / 2, 80);
     
     // Draw days and time slots
     const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-    const startY = 80;
-    const dayWidth = canvas.width / days.length;
-    const slotHeight = 45;
+    const startY = 140;
+    const dayWidth = logicalWidth / days.length;
+    const slotHeight = 85;
     
     days.forEach((day, dayIndex) => {
         const x = dayIndex * dayWidth;
         
         // Draw day header
         ctx.fillStyle = '#667eea';
-        ctx.fillRect(x, startY, dayWidth, 30);
+        ctx.fillRect(x, startY, dayWidth, 60);
         ctx.fillStyle = 'white';
-        ctx.font = 'bold 14px Arial';
+        ctx.font = 'bold 28px "Segoe UI", Arial, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(day.substring(0, 3).toUpperCase(), x + dayWidth / 2, startY + 20);
+        ctx.fillText(day.substring(0, 3).toUpperCase(), x + dayWidth / 2, startY + 40);
         
         // Draw time slots
         const dayData = timetableData[day];
         dayData.forEach((slot, slotIndex) => {
-            const slotY = startY + 30 + (slotIndex * slotHeight);
+            const slotY = startY + 60 + (slotIndex * slotHeight);
             
-            // Draw slot background
+            // Draw slot background with rounded corners effect
             ctx.fillStyle = slot.subject ? slot.color : '#dee2e6';
-            ctx.fillRect(x + 2, slotY + 2, dayWidth - 4, slotHeight - 4);
+            ctx.fillRect(x + 4, slotY + 4, dayWidth - 8, slotHeight - 8);
             
-            // Draw slot text
+            // Add subtle border for better definition
+            ctx.strokeStyle = '#ccc';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x + 4, slotY + 4, dayWidth - 8, slotHeight - 8);
+            
+            // Draw slot text with better typography
             ctx.fillStyle = slot.subject ? 'white' : '#666';
-            ctx.font = '10px Arial';
+            ctx.font = '20px "Segoe UI", Arial, sans-serif';
             ctx.textAlign = 'center';
             
             // Time
-            ctx.fillText(slot.time, x + dayWidth / 2, slotY + 15);
+            ctx.fillText(slot.time, x + dayWidth / 2, slotY + 28);
             
             // Subject
             if (slot.subject) {
-                ctx.font = 'bold 11px Arial';
-                ctx.fillText(slot.subject, x + dayWidth / 2, slotY + 28);
+                ctx.font = 'bold 22px "Segoe UI", Arial, sans-serif';
+                ctx.fillText(slot.subject, x + dayWidth / 2, slotY + 52);
                 
                 // Teacher/Room
                 if (slot.teacher || slot.room) {
-                    ctx.font = '9px Arial';
+                    ctx.font = '18px "Segoe UI", Arial, sans-serif';
                     const info = [slot.teacher, slot.room].filter(Boolean).join(' - ');
-                    ctx.fillText(info, x + dayWidth / 2, slotY + 40);
+                    ctx.fillText(info, x + dayWidth / 2, slotY + 74);
                 }
             }
         });
     });
     
-    // Convert to blob and download
+    // Convert to blob and download with high-quality PNG encoding
     canvas.toBlob(function(blob) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `timetable_${new Date().toISOString().split('T')[0]}.png`;
+        a.download = `timetable-hd_${new Date().toISOString().split('T')[0]}.png`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
         
+        // Clean up
+        canvas.remove();
+        
         closeDownloadDialog();
-        showToast('Timetable downloaded as image!', 'success');
+        showToast('Timetable downloaded as high-definition image!', 'success');
     }, 'image/png');
 }
 
@@ -448,7 +650,7 @@ function downloadAsPDF() {
         <!DOCTYPE html>
         <html>
         <head>
-            <title>My Timetable</title>
+            <title>${timetableSettings.title}</title>
             <style>
                 body { font-family: Arial, sans-serif; margin: 20px; }
                 h1 { text-align: center; color: #333; }
@@ -461,7 +663,7 @@ function downloadAsPDF() {
             </style>
         </head>
         <body>
-            <h1>My Timetable</h1>
+            <h1>${timetableSettings.title}</h1>
             <table class="timetable">
                 <thead>
                     <tr>
@@ -544,6 +746,35 @@ function loadFromLocalStorage() {
         } catch (e) {
             console.error('Error loading saved data:', e);
         }
+    }
+}
+
+// Save settings to localStorage
+function saveSettingsToLocalStorage() {
+    localStorage.setItem('timeSettings', JSON.stringify(timeSettings));
+    localStorage.setItem('themeSettings', JSON.stringify(themeSettings));
+    localStorage.setItem('timetableSettings', JSON.stringify(timetableSettings));
+}
+
+// Load settings from localStorage
+function loadSettingsFromLocalStorage() {
+    const savedTimeSettings = localStorage.getItem('timeSettings');
+    const savedThemeSettings = localStorage.getItem('themeSettings');
+    const savedTimetableSettings = localStorage.getItem('timetableSettings');
+    
+    if (savedTimeSettings) {
+        timeSettings = JSON.parse(savedTimeSettings);
+    }
+    
+    if (savedThemeSettings) {
+        themeSettings = JSON.parse(savedThemeSettings);
+        applyTheme();
+    }
+    
+    if (savedTimetableSettings) {
+        timetableSettings = JSON.parse(savedTimetableSettings);
+        document.getElementById('main-title').textContent = timetableSettings.title;
+        document.title = timetableSettings.title;
     }
 }
 

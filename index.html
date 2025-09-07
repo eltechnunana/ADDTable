@@ -14,7 +14,7 @@
         <div class="header">
             <div class="header-content">
                 <div class="header-text">
-                    <h1>My Timetable</h1>
+                    <h1 id="main-title">My Timetable</h1>
                     <p>Plan your week efficiently</p>
                 </div>
                 <button class="settings-btn" onclick="showSettingsDialog()">
@@ -143,11 +143,25 @@
                         <div class="settings-subtitle">Download as file</div>
                     </div>
                 </div>
-                <div class="settings-item" onclick="showComingSoon('Theme customization')">
+                <div class="settings-item" onclick="showTimeSettings()">
+                    <span class="material-icons">schedule</span>
+                    <div>
+                        <div class="settings-title">Time Settings</div>
+                        <div class="settings-subtitle">Configure time range</div>
+                    </div>
+                </div>
+                <div class="settings-item" onclick="showThemeSettings()">
                     <span class="material-icons">color_lens</span>
                     <div>
                         <div class="settings-title">Theme Settings</div>
                         <div class="settings-subtitle">Customize appearance</div>
+                    </div>
+                </div>
+                <div class="settings-item" onclick="showTitleSettings()">
+                    <span class="material-icons">title</span>
+                    <div>
+                        <div class="settings-title">Title Settings</div>
+                        <div class="settings-subtitle">Customize timetable title</div>
                     </div>
                 </div>
             </div>
@@ -203,6 +217,99 @@
                         </div>
                     </button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Time Settings Dialog -->
+    <div class="dialog-overlay" id="time-settings-dialog">
+        <div class="dialog">
+            <h3>Time Settings</h3>
+            <div class="dialog-content">
+                <div class="input-group">
+                    <span class="material-icons">schedule</span>
+                    <input type="time" id="start-time-input" placeholder="Start Time">
+                    <label>Start Time</label>
+                </div>
+                <div class="input-group">
+                    <span class="material-icons">schedule</span>
+                    <input type="time" id="end-time-input" placeholder="End Time">
+                    <label>End Time</label>
+                </div>
+                <div class="input-group">
+                    <span class="material-icons">timer</span>
+                    <select id="slot-duration-input">
+                        <option value="15">15 minutes</option>
+                        <option value="30" selected>30 minutes</option>
+                        <option value="45">45 minutes</option>
+                        <option value="60">60 minutes</option>
+                    </select>
+                    <label>Slot Duration</label>
+                </div>
+            </div>
+            <div class="dialog-actions">
+                <button class="btn-secondary" onclick="closeTimeSettings()">Cancel</button>
+                <button class="btn-primary" onclick="saveTimeSettings()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme Settings Dialog -->
+    <div class="dialog-overlay" id="theme-settings-dialog">
+        <div class="dialog">
+            <h3>Theme Settings</h3>
+            <div class="dialog-content">
+                <div class="theme-section">
+                    <p><strong>Choose Theme:</strong></p>
+                    <div class="theme-options">
+                        <div class="theme-option" data-theme="default" onclick="selectTheme('default')">
+                            <div class="theme-preview" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%)"></div>
+                            <span>Default</span>
+                        </div>
+                        <div class="theme-option" data-theme="ocean" onclick="selectTheme('ocean')">
+                            <div class="theme-preview" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)"></div>
+                            <span>Ocean</span>
+                        </div>
+                        <div class="theme-option" data-theme="sunset" onclick="selectTheme('sunset')">
+                            <div class="theme-preview" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%)"></div>
+                            <span>Sunset</span>
+                        </div>
+                        <div class="theme-option" data-theme="forest" onclick="selectTheme('forest')">
+                            <div class="theme-preview" style="background: linear-gradient(135deg, #a8edea 0%, #96fbc4 100%)"></div>
+                            <span>Forest</span>
+                        </div>
+                        <div class="theme-option" data-theme="golden" onclick="selectTheme('golden')">
+                            <div class="theme-preview" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)"></div>
+                            <span>Golden</span>
+                        </div>
+                        <div class="theme-option" data-theme="dark" onclick="selectTheme('dark')">
+                            <div class="theme-preview" style="background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%)"></div>
+                            <span>Dark</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="dialog-actions">
+                <button class="btn-secondary" onclick="closeThemeSettings()">Cancel</button>
+                <button class="btn-primary" onclick="saveThemeSettings()">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Title Settings Dialog -->
+    <div class="dialog-overlay" id="title-settings-dialog">
+        <div class="dialog">
+            <h3>Title Settings</h3>
+            <div class="dialog-content">
+                <div class="input-group">
+                    <span class="material-icons">title</span>
+                    <input type="text" id="title-input" placeholder="Enter timetable title" maxlength="50">
+                    <label>Timetable Title</label>
+                </div>
+            </div>
+            <div class="dialog-actions">
+                <button class="btn-secondary" onclick="closeTitleSettings()">Cancel</button>
+                <button class="btn-primary" onclick="saveTitleSettings()">Save</button>
             </div>
         </div>
     </div>

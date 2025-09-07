@@ -6,9 +6,14 @@
 
 body {
     font-family: 'Roboto', sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, var(--primary-color, #667eea) 0%, var(--secondary-color, #764ba2) 100%);
     min-height: 100vh;
     overflow-x: hidden;
+}
+
+:root {
+    --primary-color: #667eea;
+    --secondary-color: #764ba2;
 }
 
 .app-container {
@@ -86,7 +91,7 @@ body {
 
 .tab.active {
     background: white;
-    color: #667eea;
+    color: var(--primary-color, #667eea);
     font-weight: 700;
 }
 
@@ -262,6 +267,7 @@ body {
 }
 
 .input-group {
+    position: relative;
     display: flex;
     align-items: center;
     margin-bottom: 16px;
@@ -282,6 +288,7 @@ body {
     flex: 1;
     font-size: 14px;
     font-family: 'Roboto', sans-serif;
+    padding-left: 44px;
 }
 
 .input-group input::placeholder {
@@ -549,4 +556,109 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
     background: #a8a8a8;
+}
+
+/* Theme Settings Styles */
+.theme-section {
+    margin-bottom: 20px;
+}
+
+.theme-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.theme-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.theme-option:hover {
+    background: rgba(0, 0, 0, 0.05);
+    transform: translateY(-2px);
+}
+
+.theme-option.selected {
+    border-color: var(--primary-color, #667eea);
+    background: rgba(102, 126, 234, 0.1);
+}
+
+.theme-preview {
+    width: 60px;
+    height: 40px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.theme-option span {
+    font-size: 12px;
+    font-weight: 500;
+    color: #333;
+    text-align: center;
+}
+
+/* Time Settings Styles */
+.input-group {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    position: absolute;
+    top: -8px;
+    left: 40px;
+    background: white;
+    padding: 0 5px;
+    font-size: 12px;
+    color: #666;
+    font-weight: 500;
+}
+
+.input-group input[type="time"],
+.input-group select {
+    width: 100%;
+    padding: 12px 12px 12px 45px;
+    border: 2px solid #e1e5e9;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: border-color 0.3s ease;
+    background: white;
+}
+
+.input-group input[type="time"]:focus,
+.input-group select:focus {
+    outline: none;
+    border-color: var(--primary-color, #667eea);
+}
+
+.input-group .material-icons {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #666;
+    font-size: 20px;
+    z-index: 1;
+}
+
+/* Toast Styles for Different Types */
+.toast.success {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+}
+
+.toast.error {
+    background: linear-gradient(135deg, #f44336, #d32f2f);
+}
+
+.toast.info {
+    background: linear-gradient(135deg, #2196F3, #1976D2);
 }
