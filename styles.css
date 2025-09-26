@@ -11,6 +11,12 @@ body {
     overflow-x: hidden;
 }
 
+/* Responsive viewport meta tag support */
+html {
+    -webkit-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+}
+
 :root {
     --primary-color: #667eea;
     --secondary-color: #764ba2;
@@ -32,6 +38,8 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
 .header-text h1 {
@@ -76,6 +84,13 @@ body {
     display: flex;
     overflow-x: auto;
     gap: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.tab-container::-webkit-scrollbar {
+    display: none;
 }
 
 .tab {
@@ -145,6 +160,7 @@ body {
     background: linear-gradient(135deg, var(--slot-color-light), var(--slot-color));
     color: white;
     position: relative;
+    min-height: 60px;
 }
 
 .time-slot-indicator {
@@ -275,6 +291,21 @@ body {
     border-radius: 12px;
     padding: 12px;
     gap: 12px;
+}
+
+/* Time inputs section */
+.time-inputs-section {
+    margin-bottom: 20px;
+}
+
+.time-inputs-section p {
+    margin-bottom: 10px;
+    color: white;
+    font-weight: 500;
+}
+
+.time-input-group {
+    margin-bottom: 15px;
 }
 
 .input-group .material-icons {
@@ -638,15 +669,256 @@ body {
 .input-group select:focus {
     outline: none;
     border-color: var(--primary-color, #667eea);
-}
-
 .input-group .material-icons {
     position: absolute;
     left: 12px;
     top: 50%;
     transform: translateY(-50%);
     color: #666;
-    font-size: 20px;
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+
+/* Mobile devices (up to 480px) */
+@media screen and (max-width: 480px) {
+    .header {
+        padding: 15px;
+    }
+    
+    .header-text h1 {
+        font-size: 22px;
+    }
+    
+    .header-text p {
+        font-size: 14px;
+    }
+    
+    .tab-bar {
+        margin: 0 15px 15px 15px;
+    }
+    
+    .tab {
+        padding: 10px 16px;
+        font-size: 14px;
+    }
+    
+    .content-area {
+        padding: 15px;
+        border-radius: 20px 20px 0 0;
+    }
+    
+    .day-view h2 {
+        font-size: 20px;
+        margin-bottom: 15px;
+    }
+    
+    .time-slot-content {
+        padding: 12px;
+        flex-direction: column;
+        align-items: flex-start;
+        min-height: auto;
+    }
+    
+    .time-slot-indicator {
+        width: 100%;
+        height: 3px;
+        margin-right: 0;
+        margin-bottom: 8px;
+    }
+    
+    .time-slot-info {
+        width: 100%;
+        margin-bottom: 8px;
+    }
+    
+    .time-slot-edit {
+        margin-left: 0;
+        align-self: flex-end;
+    }
+    
+    .fab {
+        bottom: 15px;
+        right: 15px;
+        padding: 12px 16px;
+    }
+    
+    .fab-text {
+        display: none;
+    }
+    
+    .dialog {
+        width: 95%;
+        max-width: none;
+        margin: 10px;
+        padding: 20px;
+    }
+    
+    .dialog h3 {
+        font-size: 18px;
+    }
+    
+    .input-group {
+        padding: 10px;
+    }
+    
+    .input-group input,
+    .input-group select {
+        font-size: 16px;
+        padding: 10px 10px 10px 40px;
+    }
+    
+    .color-options {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+    }
+    
+    .color-option {
+        width: 35px;
+        height: 35px;
+    }
+    
+    .dialog-actions {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .dialog-actions button {
+        width: 100%;
+    }
+}
+
+/* Small tablets (481px to 768px) */
+@media screen and (min-width: 481px) and (max-width: 768px) {
+    .header {
+        padding: 18px;
+    }
+    
+    .header-text h1 {
+        font-size: 24px;
+    }
+    
+    .tab-bar {
+        margin: 0 18px 18px 18px;
+    }
+    
+    .content-area {
+        padding: 18px;
+    }
+    
+    .time-slot-content {
+        padding: 14px;
+    }
+    
+    .dialog {
+        width: 85%;
+        max-width: 500px;
+    }
+    
+    .color-options {
+        grid-template-columns: repeat(5, 1fr);
+    }
+}
+
+/* Large tablets and small desktops (769px to 1024px) */
+@media screen and (min-width: 769px) and (max-width: 1024px) {
+    .app-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .time-slots {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+    
+    .dialog {
+        max-width: 450px;
+    }
+}
+
+/* Large desktops (1025px and up) */
+@media screen and (min-width: 1025px) {
+    .app-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+    
+    .time-slots {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+    
+    .time-slot:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+    
+    .dialog {
+        max-width: 500px;
+    }
+}
+
+/* Landscape orientation adjustments for mobile */
+@media screen and (max-width: 768px) and (orientation: landscape) {
+    .header {
+        padding: 10px 15px;
+    }
+    
+    .header-text h1 {
+        font-size: 20px;
+    }
+    
+    .header-text p {
+        display: none;
+    }
+    
+    .tab-bar {
+        margin: 0 15px 10px 15px;
+    }
+    
+    .content-area {
+        padding: 15px;
+    }
+    
+    .dialog {
+        max-height: 90vh;
+    }
+}
+
+/* High DPI displays */
+@media screen and (-webkit-min-device-pixel-ratio: 2), 
+       screen and (min-resolution: 192dpi) {
+    .time-slot {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    
+    .time-slot:hover {
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    }
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+    .time-slot:hover {
+        transform: none;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .tab:hover:not(.active) {
+        background: rgba(255, 255, 255, 0.05);
+    }
+    
+    .settings-btn:hover {
+        background-color: rgba(255, 255, 255, 0.05);
+    }
+    
+    .fab:hover {
+        transform: none;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+}   font-size: 20px;
     z-index: 1;
 }
 

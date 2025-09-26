@@ -60,3 +60,6 @@ build/
 *.lock
 *.tmp
 *.temp
+
+# Flutter framework directory (not part of this project)
+flutter/

@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
     <div class="app-container">
@@ -56,6 +57,19 @@
         <div class="dialog">
             <h3 id="dialog-title">Edit Time Slot</h3>
             <div class="dialog-content">
+                <div class="time-inputs-section">
+                    <p><strong>Time Period:</strong></p>
+                    <div class="input-group time-input-group">
+                        <span class="material-icons">schedule</span>
+                        <input type="time" id="start-time-edit" placeholder="Start Time">
+                        <label>Start Time</label>
+                    </div>
+                    <div class="input-group time-input-group">
+                        <span class="material-icons">schedule</span>
+                        <input type="time" id="end-time-edit" placeholder="End Time">
+                        <label>End Time</label>
+                    </div>
+                </div>
                 <div class="input-group">
                     <span class="material-icons">book</span>
                     <input type="text" id="subject-input" placeholder="Subject">

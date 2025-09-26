@@ -228,6 +228,13 @@ function editTimeSlot(index) {
     document.getElementById('room-input').value = slot.room;
     document.getElementById('dialog-title').textContent = `Edit ${slot.time}`;
     
+    // Parse and populate time fields
+    const timeParts = parseTimeSlot(slot.time);
+    if (timeParts) {
+        document.getElementById('start-time-edit').value = timeParts.startTime;
+        document.getElementById('end-time-edit').value = timeParts.endTime;
+    }
+    
     // Select current color
     selectColor(slot.color);
     
@@ -265,6 +272,62 @@ function rgbToHex(rgb) {
     return "#" + ((1 << 24) + (parseInt(result[0]) << 16) + (parseInt(result[1]) << 8) + parseInt(result[2])).toString(16).slice(1);
 }
 
+// Parse time slot string (e.g., "7:00 - 8:00") into start and end times
+function parseTimeSlot(timeSlot) {
+    const parts = timeSlot.split(' - ');
+    if (parts.length !== 2) return null;
+    
+    const startTime = formatTimeForInput(parts[0].trim());
+    const endTime = formatTimeForInput(parts[1].trim());
+    
+    return { startTime, endTime };
+}
+
+// Format time for HTML time input (convert "7:00" to "07:00")
+function formatTimeForInput(time) {
+    const parts = time.split(':');
+    if (parts.length !== 2) return time;
+    
+    const hours = parts[0].padStart(2, '0');
+    const minutes = parts[1].padStart(2, '0');
+    
+    return `${hours}:${minutes}`;
+}
+
+// Format time for display (convert "07:00" to "7:00")
+function formatTimeForDisplay(time) {
+    const parts = time.split(':');
+    if (parts.length !== 2) return time;
+    
+    const hours = parseInt(parts[0]).toString();
+    const minutes = parts[1];
+    
+    return `${hours}:${minutes}`;
+}
+
+// Create time slot string from start and end times
+function createTimeSlotString(startTime, endTime) {
+    const formattedStart = formatTimeForDisplay(startTime);
+    const formattedEnd = formatTimeForDisplay(endTime);
+    return `${formattedStart} - ${formattedEnd}`;
+}
+
+// Validate time inputs
+function validateTimeInputs(startTime, endTime) {
+    if (!startTime || !endTime) {
+        return { valid: false, message: 'Please fill in both start and end times' };
+    }
+    
+    const start = new Date(`2000-01-01T${startTime}`);
+    const end = new Date(`2000-01-01T${endTime}`);
+    
+    if (start >= end) {
+        return { valid: false, message: 'End time must be after start time' };
+    }
+    
+    return { valid: true };
+}
+
 // Save time slot
 function saveTimeSlot() {
     if (currentEditingSlot === null) return;
@@ -272,9 +335,22 @@ function saveTimeSlot() {
     const subject = document.getElementById('subject-input').value;
     const teacher = document.getElementById('teacher-input').value;
     const room = document.getElementById('room-input').value;
+    const startTime = document.getElementById('start-time-edit').value;
+    const endTime = document.getElementById('end-time-edit').value;
+    
+    // Validate time inputs
+    const timeValidation = validateTimeInputs(startTime, endTime);
+    if (!timeValidation.valid) {
+        showToast(timeValidation.message, 'error');
+        return;
+    }
+    
+    // Create new time slot string
+    const newTimeSlot = createTimeSlotString(startTime, endTime);
     
     timetableData[currentDay][currentEditingSlot] = {
         ...timetableData[currentDay][currentEditingSlot],
+        time: newTimeSlot,
         subject,
         teacher,
         room,
@@ -284,11 +360,19 @@ function saveTimeSlot() {
     renderTimeSlots();
     closeDialog();
     saveToLocalStorage();
+    showToast('Time slot updated successfully!', 'success');
 }
 
 // Clear time slot
 function clearTimeSlot() {
     if (currentEditingSlot === null) return;
+    
+    // Clear the input fields
+    document.getElementById('subject-input').value = '';
+    document.getElementById('teacher-input').value = '';
+    document.getElementById('room-input').value = '';
+    document.getElementById('start-time-edit').value = '';
+    document.getElementById('end-time-edit').value = '';
     
     timetableData[currentDay][currentEditingSlot] = {
         ...timetableData[currentDay][currentEditingSlot],
@@ -301,6 +385,7 @@ function clearTimeSlot() {
     renderTimeSlots();
     closeDialog();
     saveToLocalStorage();
+    showToast('Time slot cleared successfully!', 'success');
 }
 
 // Close edit dialog
@@ -642,80 +727,126 @@ function downloadAsImage() {
 }
 
 function downloadAsPDF() {
-    // Create a simple HTML content for PDF
-    const printWindow = window.open('', '_blank');
-    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-    
-    let htmlContent = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <title>${timetableSettings.title}</title>
-            <style>
-                body { font-family: Arial, sans-serif; margin: 20px; }
-                h1 { text-align: center; color: #333; }
-                .timetable { width: 100%; border-collapse: collapse; margin-top: 20px; }
-                .timetable th, .timetable td { border: 1px solid #ddd; padding: 8px; text-align: center; }
-                .timetable th { background-color: #667eea; color: white; }
-                .subject { font-weight: bold; }
-                .details { font-size: 0.9em; color: #666; }
-                @media print { body { margin: 0; } }
-            </style>
-        </head>
-        <body>
-            <h1>${timetableSettings.title}</h1>
-            <table class="timetable">
-                <thead>
-                    <tr>
-                        <th>Time</th>
-                        ${days.map(day => `<th>${day}</th>`).join('')}
-                    </tr>
-                </thead>
-                <tbody>
-    `;
-    
-    // Get all unique time slots
-    const timeSlots = timetableData['Monday'].map(slot => slot.time);
-    
-    timeSlots.forEach(time => {
-        htmlContent += `<tr><td><strong>${time}</strong></td>`;
+    try {
+        // Initialize jsPDF
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
         
-        days.forEach(day => {
-            const slot = timetableData[day].find(s => s.time === time);
-            const subject = slot.subject || '-';
-            const details = [slot.teacher, slot.room].filter(Boolean).join(' - ');
-            
-            htmlContent += `
-                <td style="background-color: ${slot.color}; color: ${slot.subject ? 'white' : '#333'}">
-                    <div class="subject">${subject}</div>
-                    ${details ? `<div class="details">${details}</div>` : ''}
-                </td>
-            `;
+        const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+        const timeSlots = timetableData['Monday'].map(slot => slot.time);
+        
+        // Set title
+        doc.setFontSize(20);
+        doc.setFont(undefined, 'bold');
+        doc.text(timetableSettings.title, 105, 20, { align: 'center' });
+        
+        // Table settings
+        const startY = 40;
+        const cellWidth = 35;
+        const cellHeight = 15;
+        const headerHeight = 12;
+        
+        // Draw table headers
+        doc.setFontSize(10);
+        doc.setFont(undefined, 'bold');
+        
+        // Time column header
+        doc.rect(15, startY, cellWidth, headerHeight);
+        doc.setFillColor(102, 126, 234); // #667eea
+        doc.rect(15, startY, cellWidth, headerHeight, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.text('Time', 15 + cellWidth/2, startY + 8, { align: 'center' });
+        
+        // Day headers
+        days.forEach((day, index) => {
+            const x = 15 + cellWidth + (index * cellWidth);
+            doc.rect(x, startY, cellWidth, headerHeight);
+            doc.setFillColor(102, 126, 234);
+            doc.rect(x, startY, cellWidth, headerHeight, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.text(day.substring(0, 3), x + cellWidth/2, startY + 8, { align: 'center' });
         });
         
-        htmlContent += '</tr>';
-    });
-    
-    htmlContent += `
-                </tbody>
-            </table>
-            <script>
-                window.onload = function() {
-                    window.print();
-                    window.onafterprint = function() {
-                        window.close();
-                    };
-                };
-            </script>
-        </body>
-        </html>
-    `;
-    
-    printWindow.document.write(htmlContent);
-    printWindow.document.close();
-    
-    closeDownloadDialog();
-    showToast('Opening print dialog for PDF download!', 'success');
+        // Draw table rows
+        doc.setFont(undefined, 'normal');
+        timeSlots.forEach((time, rowIndex) => {
+            const y = startY + headerHeight + (rowIndex * cellHeight);
+            
+            // Time cell
+            doc.setFillColor(245, 245, 245);
+            doc.rect(15, y, cellWidth, cellHeight, 'F');
+            doc.rect(15, y, cellWidth, cellHeight);
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(8);
+            doc.text(time, 15 + cellWidth/2, y + 9, { align: 'center' });
+            
+            // Day cells
+            days.forEach((day, dayIndex) => {
+                const x = 15 + cellWidth + (dayIndex * cellWidth);
+                const slot = timetableData[day].find(s => s.time === time);
+                
+                // Set background color based on slot color
+                if (slot.subject && slot.color) {
+                    const color = hexToRgb(slot.color);
+                    if (color) {
+                        doc.setFillColor(color.r, color.g, color.b);
+                        doc.rect(x, y, cellWidth, cellHeight, 'F');
+                    }
+                }
+                
+                // Draw cell border
+                doc.rect(x, y, cellWidth, cellHeight);
+                
+                // Add text
+                doc.setTextColor(0, 0, 0);
+                if (slot.subject) {
+                    doc.setFont(undefined, 'bold');
+                    doc.setFontSize(8);
+                    doc.text(slot.subject, x + cellWidth/2, y + 6, { 
+                        align: 'center',
+                        maxWidth: cellWidth - 2
+                    });
+                    
+                    // Add teacher and room if available
+                    const details = [slot.teacher, slot.room].filter(Boolean).join(' - ');
+                    if (details) {
+                        doc.setFont(undefined, 'normal');
+                        doc.setFontSize(6);
+                        doc.text(details, x + cellWidth/2, y + 11, { 
+                            align: 'center',
+                            maxWidth: cellWidth - 2
+                        });
+                    }
+                } else {
+                    doc.setFont(undefined, 'normal');
+                    doc.setFontSize(8);
+                    doc.text('-', x + cellWidth/2, y + 9, { align: 'center' });
+                }
+            });
+        });
+        
+        // Save the PDF
+        const fileName = `timetable_${new Date().toISOString().split('T')[0]}.pdf`;
+        doc.save(fileName);
+        
+        closeDownloadDialog();
+        showToast('Timetable downloaded as PDF!', 'success');
+        
+    } catch (error) {
+        console.error('Error generating PDF:', error);
+        showToast('Error generating PDF. Please try again.', 'error');
+        closeDownloadDialog();
+    }
+}
+
+// Helper function to convert hex color to RGB
+function hexToRgb(hex) {
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return result ? {
+        r: parseInt(result[1], 16),
+        g: parseInt(result[2], 16),
+        b: parseInt(result[3], 16)
+    } : null;
 }
 
 // Show toast notification
