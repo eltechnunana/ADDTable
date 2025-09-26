@@ -728,8 +728,21 @@ function downloadAsImage() {
 
 function downloadAsPDF() {
     try {
-        // Initialize jsPDF
-        const { jsPDF } = window.jspdf;
+        // Check if jsPDF is available
+        if (typeof window.jspdf === 'undefined') {
+            throw new Error('jsPDF library not loaded');
+        }
+        
+        // Initialize jsPDF with fallback
+        let jsPDF;
+        if (window.jspdf && window.jspdf.jsPDF) {
+            jsPDF = window.jspdf.jsPDF;
+        } else if (window.jsPDF) {
+            jsPDF = window.jsPDF;
+        } else {
+            throw new Error('jsPDF constructor not found');
+        }
+        
         const doc = new jsPDF();
         
         const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
@@ -834,7 +847,19 @@ function downloadAsPDF() {
         
     } catch (error) {
         console.error('Error generating PDF:', error);
-        showToast('Error generating PDF. Please try again.', 'error');
+        console.error('Error details:', {
+            message: error.message,
+            stack: error.stack,
+            jspdfAvailable: typeof window.jspdf !== 'undefined',
+            jsPDFConstructor: window.jspdf && window.jspdf.jsPDF ? 'Found' : 'Not found'
+        });
+        
+        let errorMessage = 'Error generating PDF. Please try again.';
+        if (error.message.includes('jsPDF')) {
+            errorMessage = 'PDF library not loaded. Please refresh the page and try again.';
+        }
+        
+        showToast(errorMessage, 'error');
         closeDownloadDialog();
     }
 }
